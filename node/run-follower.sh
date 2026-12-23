@@ -48,7 +48,7 @@ esac
 # The genesis is checked against EXPECTED_HASH by the node at start.
 export ALLOW_LOW_NOFILE=${ALLOW_LOW_NOFILE-1}
 exec "$BIN/agave-validator" --identity "$DIR/identity.json" --no-voting --ledger "$DIR/ledger" \
-    --entrypoint "$LEADER_GOSSIP" --expected-genesis-hash "$EXPECTED_HASH" "$@" --no-snapshot-fetch \
+    --entrypoint "$LEADER_GOSSIP" --expected-genesis-hash "$EXPECTED_HASH" "$@" --no-genesis-fetch --no-snapshot-fetch \
     --max-genesis-archive-unpacked-size 100000000 --allow-private-addr \
     --gossip-port "${GOSSIP_PORT:-9001}" --dynamic-port-range "${DYNAMIC_PORTS:-9002-9040}" \
     --rpc-port "$RPC_PORT" --rpc-bind-address 127.0.0.1 --private-rpc --full-rpc-api \
