@@ -1,7 +1,7 @@
 import './site.js';
 import * as W from './wallet-core.js';
 import { isAddress } from './tx.js';
-import { amountField, openWalletStep, payFlow, problem } from './flows.js';
+import { amountField, choiceStep, openWalletStep, payFlow, problem } from './flows.js';
 import { h, rows, short, show } from './dom.js';
 
 const root = document.querySelector('#wallet');
@@ -26,6 +26,14 @@ function dashboard() {
   show(root, h('div', { class: 'cols' }, h('div', { class: 'stack' }, head, card, past), side));
   let me = null;
   let view = null;
+  let gone = false;
+  const choose = () => {
+    if (gone) return;
+    gone = true;
+    const box = h('div', { class: 'card narrow' });
+    show(root, box);
+    choiceStep(box, { again: dashboard, back: () => { W.closeWallet(); welcome(); } });
+  };
 
   const views = {
     Send: () => payFlow(action, { kind: 'send', after: refresh }),
@@ -54,7 +62,7 @@ function dashboard() {
         h('p', { class: 'fine' }, 'Share this to get paid privately.'),
         h('textarea', { class: 'input mono', readOnly: true, rows: 5, style: 'margin-top:14px', value: a, 'aria-label': 'Private address', onfocus: (e) => e.target.select() }),
         h('div', { class: 'actions' }, copy));
-    } catch (e) { show(action, problem(e)); }
+    } catch (e) { if (e.cannot) choose(); else show(action, problem(e)); }
   }
 
   async function shieldView(error) {
@@ -82,11 +90,13 @@ function dashboard() {
         rows([['Amount', `${W.fmt(l)} SOL`], ['Transaction', h('span', { class: 'mono' }, short(id))]]),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => shieldView() }, 'Shield more')));
       refresh();
-    } catch (e) { shieldView(e); }
+    } catch (e) { if (e.cannot) choose(); else shieldView(e); }
   }
 
   async function refresh() {
     const [bal, pub] = await Promise.allSettled([W.balance(), (async () => { me ??= await W.publicAccount(); return W.publicBalance(me.address); })()]);
+    if (gone) return;
+    if (bal.reason?.cannot) return choose();
     if (bal.status === 'fulfilled') {
       const b = bal.value;
       show(head, h('p', { class: 'soft' }, 'Private balance'), h('p', { class: 'balance' }, W.fmt(b.spendable || 0), ' ', h('em', {}, 'SOL')),
@@ -109,6 +119,7 @@ function dashboard() {
         me && (() => { const b = h('button', { type: 'button', class: 'button small' }, 'Copy address'); b.setAttribute('data-copy', me.address); return h('div', { class: 'actions' }, b, h('a', { class: 'button small', href: '/bridge' }, 'Deposit SOL')); })()),
       h('div', { class: 'card' }, h('h2', {}, 'Key'),
         h('p', { class: 'fine' }, 'The backup for this wallet. Keep it safe.'),
+        W.usesOurs() && h('p', { class: 'fine' }, 'In this tab, your key is sent to us to make your payments.'),
         secret,
         h('div', { class: 'actions' },
           h('button', { type: 'button', class: 'button small', onclick: (e) => { const on = secret.childElementCount === 0; show(secret, on && h('p', { class: 'key mono' }, W.revealKey())); e.target.textContent = on ? 'Hide key' : 'Show key'; } }, 'Show key'),
@@ -136,8 +147,9 @@ function dashboard() {
     card.before(box);
   }
   open('Send');
-  refresh();
-  const timer = setInterval(() => { if (!W.hasWallet()) return clearInterval(timer); if (!document.hidden) refresh(); }, 15_000);
+  getAddress().catch(() => {}); // before the slow part, so that Receive opens at once
+  refresh().then(() => gone || W.prepare()).catch(() => {});
+  const timer = setInterval(() => { if (gone || !W.hasWallet()) return clearInterval(timer); if (!document.hidden) refresh(); }, 15_000);
 }
 
 const label = (k) => ({ in: 'Received', receive: 'Received', out: 'Sent', send: 'Sent', shield: 'Shielded', mint: 'Shielded', unshield: 'Withdrawn', change: 'Change' })[k] || 'Payment';

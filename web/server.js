@@ -17,7 +17,7 @@ export async function createApp({ mining, fees, extend } = {}) {
   app.set('trust proxy', config.trustProxy);
   app.use((req, res, next) => {
     res.set({
-      'cache-control': 'no-store',
+      'cache-control': 'no-store, no-transform',
       'content-security-policy':
         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
       'referrer-policy': 'no-referrer',

@@ -23,14 +23,20 @@ export async function loadAssets() {
       v: createHash('sha256').update(buf).digest('hex').slice(0, 20),
     });
   };
+  // The prover's files are fetched by scripts, so their addresses carry one mark for all that goes into them.
+  const own = ['client/prover-worker.js', 'client/prover-thread.js', 'client/wasi.js', 'public/prover.wasm', 'public/prover-one.wasm'];
+  const mark = own.reduce((h, n) => h.update(fs.readFileSync(path.join(here, n))), createHash('sha256')).digest('hex').slice(0, 16);
   const out = await build({
-    entryPoints: ['site', 'landing', 'inner', 'explorer', 'wallet', 'bridge', 'mine'].map((n) => path.join(here, 'client', `${n}.js`)),
+    define: { PROVER_MARK: JSON.stringify(mark) },
+    entryPoints: ['site', 'landing', 'inner', 'explorer', 'wallet', 'bridge', 'mine', 'prover-worker', 'prover-thread'].map((n) => path.join(here, 'client', `${n}.js`)),
     bundle: true, splitting: true, format: 'esm', minify: true, write: false, target: 'es2022',
     outdir: path.join(here, 'assets'), legalComments: 'inline', absWorkingDir: config.repoRoot, logLevel: 'silent',
   });
   for (const f of out.outputFiles) put(path.basename(f.path), f.contents);
   put('site.css', fs.readFileSync(path.join(here, 'public/site.css')));
   put('token.png', fs.readFileSync(path.join(here, 'public/token.png')));
+  // The wallet's own program, with threads and without. Built by pool/browser/build.sh.
+  for (const n of ['prover.wasm', 'prover-one.wasm']) put(n, fs.readFileSync(path.join(here, 'public', n)));
   put('mark.svg', fs.readFileSync(path.join(here, 'public/mark.svg')));
   const fonts = path.join(config.repoRoot, 'node_modules/@fontsource-variable/inter/files');
   put('inter.woff2', fs.readFileSync(path.join(fonts, 'inter-latin-opsz-normal.woff2')));

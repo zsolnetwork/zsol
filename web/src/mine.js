@@ -45,10 +45,10 @@ export const minePage = (mining) => async (req, res) => {
       <li><div><h2>Connect your AI</h2><p>Works with any AI app that takes a custom connector.</p></div>
         <div>${copyBox('Connector', `${site}/mcp`)}<p>Open your AI’s connector settings, add a custom connector and paste this link.</p></div></li>
       <li><div><h2>Tell it to mine</h2><p>Up to ${count(c.testsPerDay)} a day.</p></div>
-        <div><div id="say">${copyBox('Message', 'mine to YOUR SOLANA ADDRESS')}</div><p>It runs on your own AI plan.${r ? '' : ' There is no payout for mining yet.'}</p></div></li>
+        <div><div id="say">${copyBox('Message', 'mine to YOUR SOLANA ADDRESS')}</div><p>It runs on your own AI plan.${r ? '' : ' Rewards begin when the coin launches.'}</p></div></li>
     </ol>
     <section class="panel epoch rise"><div><h2>Epoch ${epoch.index} of ${c.epochs.length}</h2><p class="soft">The deeper an attack gets, the harder it is to find. Difficulty goes up each epoch.</p></div>
-      <div><dl class="rows"><div><dt>Required depth</dt><dd>${epoch.text}</dd></div>
+      <div><dl class="rows"><div><dt>To count now</dt><dd>${epoch.text}</dd></div>
         ${total ? html`<div><dt>Inscriptions</dt><dd>${count(total)}</dd></div>` : ''}
         ${goal ? html`<div><dt>Next epoch at</dt><dd>${count(goal)}</dd></div>` : ''}</dl>
         ${goal && total > epoch.from ? html`<div class="meter" role="img" aria-label="${count(total - epoch.from)} of ${count(goal - epoch.from)} in this epoch"><i style="width:${Math.max(0.4, ((total - epoch.from) / (goal - epoch.from)) * 100).toFixed(2)}%"></i></div>` : ''}</div></section>

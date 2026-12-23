@@ -42,7 +42,7 @@ test('status codes, headers and the name', async () => {
   assert.equal((await fetch(`${base}/nope`)).status, 404);
   for (const p of PAGES) {
     const r = await fetch(base + p);
-    assert.equal(r.headers.get('cache-control'), 'no-store', p);
+    assert.equal(r.headers.get('cache-control'), 'no-store, no-transform', p);
     const h = await r.text();
     assert.ok(h.includes('Testname'), p);
     assert.ok(!/\bZSOL\b/.test(visible(h)), `${p} has the default name`);

@@ -6,7 +6,7 @@ from [note 000012](https://github.com/anthropics/crypto-notes/tree/main/notes/00
 crypto-notes, written by Claude and released under MIT or CC0. This is an independent project.
 
 ```
- browser ── web/ ──┬── pool/daemon  makes proofs, builds private blocks
+ browser ── web/ ──┬── pool/daemon  takes in payments, builds private blocks
                    ├── node/        our chain, with the shielded pool program
                    └── bridge/      relayer that watches both chains
                                       │
@@ -51,4 +51,6 @@ One Express service that renders every page on request and passes a fixed list o
 above. Browser code is bundled in memory at start. The wallet key is made in the browser with
 `crypto.getRandomValues` and kept in session storage for the open tab. A public Ed25519 account is derived
 from it (`SHA-256("public account v1" || key)`); the browser signs Shield and unwrap transactions with that
-account itself. Private sends and unshields go to the prover with the wallet key.
+account itself. Private sends and unshields are proved in the browser by the
+WebAssembly module of `pool/browser`, and only the finished payment is sent. A browser that cannot do this asks before it
+hands the key to `pool/daemon`.

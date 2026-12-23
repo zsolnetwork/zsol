@@ -7,6 +7,18 @@ import { clock, h, rows, secs, short, show, size } from './dom.js';
 const problem = (e) => h('p', { class: 'error', role: 'alert' }, e.message || String(e));
 const focusIn = (host) => host.querySelector('input:not([type=checkbox]), textarea, .primary')?.focus({ preventScroll: true });
 
+// For a browser that cannot make payments by itself. The key is sent only after this button.
+export function choiceStep(host, { again, back }) {
+  show(host,
+    h('h2', {}, 'This browser can’t do this alone'),
+    h('p', { class: 'fine' }, 'Try again, or use a computer. Your key stays with you there.'),
+    h('p', { class: 'fine' }, 'Or let us do it. We would get your wallet key, so we could see your payments and move your SOL.'),
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', class: 'button primary', onclick: () => { W.tryHere(); again(); } }, 'Try again'),
+      h('button', { type: 'button', class: 'button', onclick: () => { W.useOurs(); again(); } }, 'Send my key')),
+    h('p', { class: 'fine' }, h('button', { type: 'button', class: 'link', onclick: back }, 'Back')));
+}
+
 export function openWalletStep(host, { done, back }) {
   const start = (error) => show(host,
     h('h2', {}, 'Open your wallet'),
@@ -103,6 +115,7 @@ export function payFlow(host, { kind, bridge, onProof = {}, after }) {
   };
 
   const review = async (lamports) => {
+    W.prepare().catch(() => {}); // a problem shows when the payment is confirmed
     const stats = await W.call('/v1/stats').catch(() => null);
     const flat = BigInt((isSend ? stats?.fee : stats?.unshieldFee) || 0);
     const fee = flat > 0n ? flat + (isSend ? 0n : W.SIGNATURE_FEE) : null;
@@ -124,16 +137,18 @@ export function payFlow(host, { kind, bridge, onProof = {}, after }) {
     const line = h('p', { class: 'working', role: 'status' });
     show(host, h('h2', {}, isSend ? 'Sending' : 'Withdrawing'), line,
       h('p', { class: 'fine' }, 'Keep this page open.'));
-    let stop = clock(line, isSend ? 'Making it private' : 'Starting');
+    const first = isSend ? 'Making it private' : 'Starting';
+    let stop = clock(line, W.isReady() ? first : 'Getting ready');
     const step = (text) => { stop(); stop = clock(line, text); };
     onProof.start?.();
     try {
+      if (!W.isReady()) { await W.prepare(); step(first); }
       const out = isSend ? await W.send(draft.to, lamports, draft.memo) : await W.withdraw(bridge, draft.to, lamports, step);
       if (!isSend) { step('Waiting for Solana'); out.sent = await W.released(out.signature); }
       receipt(lamports, out);
       after?.();
     } catch (e) {
-      form(e);
+      if (e.cannot) choiceStep(host, { again: () => review(lamports), back: () => form() }); else form(e);
     } finally {
       stop();
       onProof.end?.();

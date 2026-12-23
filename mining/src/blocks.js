@@ -12,13 +12,13 @@ export class Blocks {
   constructor(config) { this.c = config; this.engine = null; this.source = null; this.chain = null; this.heights = []; this.about = new Map(); this.next = 0; }
 
   async #use(source, chain, files) {
-    const engine = new Engine(this.c); const old = this.engine;
+    // One process for both chains: it needs a long start and much memory, so there is never a second one.
+    const engine = this.engine || new Engine(this.c);
     try {
-      const r = await engine.load(files);
+      const r = await engine.load(files, true);
       const about = new Map(); for (const h of r.ready) about.set(h, await engine.run({ cmd: 'describe', height: h }));
       Object.assign(this, { engine, source, chain, heights: r.ready, about, next: r.next });
-    } catch (e) { engine.stop(); throw e; }
-    old?.stop();
+    } catch (e) { if (!this.engine) engine.stop(); throw e; }
   }
   async start() {
     await this.sync().catch(() => {});

@@ -42,7 +42,7 @@ export function docsPage() {
       <tr><td>Shield</td><td>The amount and the public account it came from</td></tr>
       <tr><td>Send</td><td>That a valid payment happened, and its fee</td></tr>
       <tr><td>Withdraw</td><td>The amount and the address it went to</td></tr></tbody></table>
-    <p>Use different amounts and different times for deposits and withdrawals, so they are harder to match up. People you give your private address to can recognise your deposits by it.</p>
+    <p>Use different amounts and different times for deposits and withdrawals, so they are harder to match up.</p>
     </section>
     <section data-shape="key">
     <h2 id="wallet">Your wallet</h2>
@@ -50,7 +50,8 @@ export function docsPage() {
     </section>
     <section data-shape="tree">
     <h2 id="prover">How your key is handled</h2>
-    <p>Private payments take a lot of computing, so we do that part for you. That means the web wallet sends us your key while you use it, and we can see your payments. Nobody else can. If you want to keep it all to yourself, <a href="/node#prover">pay from your own machine</a>.</p>
+    <p>Your key stays in your browser. Your payments are made there too, and we only get them finished. A private payment does not show us who paid, who got paid or how much. A withdrawal shows its amount and where it goes.</p>
+    <p>Some browsers can’t do this. The wallet then asks if we should do it for you. If you say yes, your key is sent to us while you use that tab, so we can see your payments and could move your SOL. People who have your private address can then also recognise your deposits. If you say no, nothing is sent.</p>
     </section>
     <section data-shape="block">
     <h2 id="blocks">Blocks and validators</h2>
@@ -76,7 +77,7 @@ export function docsPage() {
     <h2 id="trust">What you rely on</h2>
     <ul>
       <li>The bridge signers. Enough of them acting together can release SOL from the vault, up to its limits. The project runs the first set.</li>
-      <li>Us, for the web wallet. It sends us your key while you use it.</li>
+      <li>Us, for the web wallet. This site gives your browser the program that holds your key. If you chose to let us make your payments, we get the key too.</li>
       <li>Solana’s own signatures. Solana, the bridge and validator votes use curves today. The private payment is the part that uses no elliptic curves.</li>
       <li>One block producer today. Other nodes check its blocks as they follow the chain.</li>
       <li>The admin keys. One can pause the pool, and another can upgrade the bridge program.</li>

@@ -15,7 +15,7 @@ before(async () => {
 after(async () => { srv?.close(); srv?.closeAllConnections(); rpc?.close(); rpc?.closeAllConnections(); await mining?.stop(); });
 const page = async () => (await fetch(`${base}/mine`)).text(); const seen = (h) => h.replace(/<(script|style|pre|code|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<(\w+)[^>]*class="[^"]*mono[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<head>[\s\S]*?<title>/, ' ').replace(/<[^>]+>/g, ' ');
 
-test('nothing about rewards before the first lock starts', async () => { const p = await page(); assert.ok(!/halving|Emission|Vesting|Released/.test(p)); assert.ok(p.includes('no payout attached')); assert.equal((await (await fetch(`${base}/api/mining/status`)).json()).rewards, null); });
+test('nothing about rewards before the first lock starts', async () => { const p = await page(); assert.ok(!/halving|Emission|Vesting|Released/.test(p)); assert.ok(p.includes('Rewards begin when the coin launches')); assert.equal((await (await fetch(`${base}/api/mining/status`)).json()).rewards, null); });
 test('the schedule and the next halving are in the raw HTML once the locks are live', async () => {
   before.put(at); mining.rewards.cache = null; const p = await page(); const day = (s) => new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   for (const w of ['114,285,714', '57,142,857', '28,571,428', '1,883,830', '941,915', '470,957', 'Next halving', day(at + 2 * ((182 * 86_400) / 3)), ...locks.map((l) => l.address)]) assert.ok(p.includes(w), w);

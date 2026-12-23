@@ -29,7 +29,7 @@ The site reads real environment variables. For a local `.env` file, run `node --
 
 ## Mining
 
-All in `mining/src/config.js`. `npm run build:mining` builds the test process first. `MINING=0` turns mining off.
+All in `mining/src/config.js`. The test process comes built, `mining/verifier/build-wasm.sh` builds it again. `MINING=0` turns mining off.
 
 | Name | Default | Meaning |
 |-|-|-|
@@ -44,7 +44,7 @@ All in `mining/src/config.js`. `npm run build:mining` builds the test process fi
 | `MINING_ATTEMPTS_PER_MINUTE` | `12` | Tests per account per minute |
 | `MINING_CALLS_PER_MINUTE` | `600` | Connector calls per caller address. AI services share addresses |
 | `MINING_WALLETS_PER_IP_PER_DAY` | `3` | New addresses per connection per day |
-| `MINING_TEST_SECONDS`, `MINING_MEMORY_MB` | `15`, `4096` | Limits of one test |
+| `MINING_TEST_SECONDS`, `MINING_MEMORY_MB` | `15`, `2048` | Limits of one test |
 | `MINING_DATA_DIR` | `mining/data` | Copies of blocks, and storage without Mongo |
 | `MONGODB_DB` | from the URI | Database. Collections start with the codename and `_mining_` |
 | `MINING_ALERT_URL` | empty | Gets a POST when a changed block is wrongly accepted |

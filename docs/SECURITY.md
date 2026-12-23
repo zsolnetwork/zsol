@@ -12,15 +12,14 @@ The project holds all the attestor keys at the start, on separate machines, so t
 
 There are two copies of the bridge program, one on each chain, and so two upgrade authorities. Each attestor has to run its own
 nodes for both chains, because it signs only what it can read there itself. A pause of the bridge stops deposits and withdrawals.
-Our chain starts with a small number of coins that never came over the bridge, needed to run it. Their addresses are in
-`shared/unbacked.json`. If they were returned, SOL of depositors would pay for them, so the operator covers that amount in the vault.
+The chain started with 2.62 SOL of its own to pay for network fees.
 
-**The prover sees payments.** Making a proof needs a fast processor, so by default our machine does it. The
-browser sends it the wallet key with every balance check and payment, and it keeps recently used wallets in
-memory so that it can answer quickly. It can read your balance, the receiver, the amount and the memo, and
-it could spend from the wallet. The public chain sees none of that. The site and the prover are
-written not to log keys or write them to disk, but you cannot check what runs on our machine. To avoid this, build
-`shield-cli` from `pool/` and prove on your own.
+**The web wallet.** The key is made or derived in the browser and payments are proved there, by the module built from `pool/browser`.
+The site receives finished payments only. You trust the code that the site serves on each visit. A browser that cannot prove
+asks first whether our machine should do it. Only after that button does the key leave the browser, for as long as the tab is open,
+and then our machine can read the payments of that wallet and could spend from it. The code is written not to log such keys or write them to
+disk, but you cannot check what runs on our machine. A wallet opened by signing is as safe as that signature: whoever gets
+somebody to sign the same text on another site can open the wallet. `shield-cli` from `pool/` needs no website at all.
 
 **The operator of the chain.** The network starts with one block producer. Other nodes can join and check every block for themselves. A set of them with enough stake can stop the
 chain or censor. They cannot make a false private payment pass on a validator that you run yourself.
@@ -60,8 +59,8 @@ proofs hold.
 **On the chain.** Shield and unshield amounts and accounts are public. Matching amounts or close timing can link them. A small
 number of users makes everyone easier to guess. Everyone sees the time and the fee of a private payment.
 
-**Your private address.** It contains the same owner key as your deposits. Whoever has your address can recognise your shields on
-the chain, with their amounts and the public account they came from. Payments you receive or send do not show it.
+**Your private address.** Each deposit carries a new form of it, so somebody who has your address cannot recognise your shields by it.
+The exception is a wallet that let our machine do its payments, see above. Payments you receive or send never show it.
 
 **What reaches the site.** Every request brings the network address of the visitor. It is held in memory for a minute, or for the
 running day when a new address signs in to mine, to apply limits. It is never written down or passed on by this code. Railway, which
@@ -87,5 +86,5 @@ people who signed in with X, because one X account may mine to one address only.
 ## State of the code
 
 This is research code. It has had no outside review. It is not constant time, so someone who can measure the
-prover closely may learn secrets from it. The engine needs AVX-512 and has been tested only on such machines.
+prover closely may learn secrets from it. Nodes and the native prover need AVX-512. The prover for browsers does not, and is slower.
 Deposits are capped for these reasons, per transfer and in total. Do not put in more than you can lose.

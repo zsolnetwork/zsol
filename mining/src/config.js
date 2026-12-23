@@ -22,10 +22,10 @@ export const config = {
 
   // Difficulty. An epoch ends when that many inscriptions exist. `rank` is how deep a test must reach, see rules.js.
   epochs: [
-    { until: num('MINING_EPOCH_1', 5_000), rank: 1, text: 'Any consensus rule beyond decoding' },
-    { until: num('MINING_EPOCH_2', 15_000), rank: 2, text: 'A payment rule or deeper' },
-    { until: num('MINING_EPOCH_3', 35_000), rank: 3, text: 'A spending rule or the proof itself' },
-    { until: Infinity, rank: 4, combined: 3, text: 'The proof itself, or a spending rule reached by a compound attack' },
+    { until: num('MINING_EPOCH_1', 5_000), rank: 1, text: 'Get past the first check' },
+    { until: num('MINING_EPOCH_2', 15_000), rank: 2, text: 'Reach the payment rules' },
+    { until: num('MINING_EPOCH_3', 35_000), rank: 3, text: 'Reach the spending rules or the proof' },
+    { until: Infinity, rank: 4, combined: 3, text: 'Reach the proof' },
   ],
 
   // Limits against floods and invented accounts.
@@ -36,10 +36,10 @@ export const config = {
   sessionDays: 7,
 
   // The test process.
-  verifier: env('MINING_VERIFIER', path.join(dir, 'verifier/target/release/mining-verifier')),
+  verifier: env('MINING_VERIFIER', path.join(dir, 'verifier/dist/verifier.wasm')),
   testSeconds: num('MINING_TEST_SECONDS', 15),
   startSeconds: num('MINING_START_SECONDS', 180),
-  memoryMb: num('MINING_MEMORY_MB', 4096),
+  memoryMb: num('MINING_MEMORY_MB', 2048),
   queue: num('MINING_QUEUE', 40),
   reference: path.join(dir, 'reference'),
   data: env('MINING_DATA_DIR', path.join(dir, 'data')),

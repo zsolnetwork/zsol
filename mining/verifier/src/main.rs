@@ -4,7 +4,7 @@
 //! the function that the native program of every validator calls. This process has no network code and never touches a live state: it
 //! replays accepted blocks from genesis and keeps the state in front of each block that holds payments.
 //!
-//!     {"cmd":"load","files":["block-0.bin", ...]}            accepted blocks, in order, continuing from the last one loaded
+//!     {"cmd":"load","files":["block-0.bin", ...]}            accepted blocks, in order, continuing from the last one loaded, or "fresh":true
 //!     {"cmd":"describe","height":1}                          the public fields of an accepted block
 //!     {"cmd":"test","height":1,"changes":[...],"reseal":true}
 mod change;
@@ -21,6 +21,7 @@ pub struct Ready { bytes: Vec<u8>, before: Vec<u8>, after: Vec<u8>, mints: Vec<M
 
 type Out = Result<Value, String>;
 fn main() {
+    #[cfg(target_arch = "wasm32")] caught();
     // Ctx::mints, the registry and the self-test of the circuits, before the first request
     let circuits = shielded_core::warm();
     let mut book = Book { state: genesis(), ..Default::default() };
@@ -32,11 +33,21 @@ fn main() {
         say(match out { Ok(v) => v, Err(e) => json!({ "error": e }) });
     }
 }
+/// Set while the engine judges a changed block.
+static JUDGING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+fn engine(state: &[u8], bytes: &[u8], ctx: &Ctx) -> Option<&'static str> { use std::sync::atomic::Ordering::Relaxed; JUDGING.store(true, Relaxed); let r = apply_block(state, bytes, ctx).err(); JUDGING.store(false, Relaxed); r }
+/// WebAssembly cannot go on after a panic, which elsewhere becomes the rule "panic". Here the same answer is given and the process ends; it is started again for the next test.
+#[cfg(target_arch = "wasm32")] fn caught() { std::panic::set_hook(Box::new(|_| if JUDGING.load(std::sync::atomic::Ordering::Relaxed) { say(json!({ "accepted": false, "lawful": false, "rule": "panic", "key": "", "fields": [], "without": [] })) })); }
 fn say(v: Value) { let mut o = std::io::stdout().lock(); let _ = writeln!(o, "{v}"); let _ = o.flush(); }
 pub fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 fn sha(b: &[u8]) -> String { hex(&Sha256::digest(b)) }
 
-fn load(book: &mut Book, v: &Value) -> Out {
+/// With "fresh" the blocks are another chain, from genesis. It takes the place of the old one only if all of them are accepted.
+fn load(old: &mut Book, v: &Value) -> Out {
+    if v["fresh"] == true { let mut new = Book { state: genesis(), ..Default::default() }; let out = read(&mut new, v)?; *old = new; return Ok(out); }
+    read(old, v)
+}
+fn read(book: &mut Book, v: &Value) -> Out {
     for f in v["files"].as_array().ok_or("files is missing")? {
         let bytes = std::fs::read(f.as_str().ok_or("a file name is not text")?).map_err(|e| e.to_string())?;
         let mints = block_mints(&bytes)?; let before = std::mem::take(&mut book.state);
@@ -59,7 +70,7 @@ fn judge(book: &Book, r: &Ready, changes: &[Value], seal: bool) -> Result<Verdic
     let mut bytes = encode_block(&b).map_err(|e| format!("These changes cannot be written as a block ({e})."))?;
     for (at, with) in &done.raw { let end = at.checked_add(with.len()).filter(|e| *e <= bytes.len()).ok_or("The byte range lies outside the block.")?; bytes[*at..end].copy_from_slice(with); }
     let (state, mints): (&[u8], &[Mint]) = if done.replay { (&r.after, &[]) } else { (&r.before, &r.mints) };
-    Ok(Verdict { rule: apply_block(state, &bytes, &Ctx { mints }).err(), bytes, seen: done.seen, replay: done.replay })
+    Ok(Verdict { rule: engine(state, &bytes, &Ctx { mints }), bytes, seen: done.seen, replay: done.replay })
 }
 fn test(book: &Book, v: &Value) -> Out {
     let (h, r) = at(book, v)?; let seal = v["reseal"].as_bool().unwrap_or(false); let c = v["changes"].as_array().ok_or("changes must be a list")?;

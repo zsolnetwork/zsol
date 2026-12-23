@@ -1,14 +1,19 @@
 // The wallet key and the calls that use it. The key is made here, in the browser, and kept for this
-// tab only. It is sent to the prover with each request, because the prover has to spend with it.
+// tab only. Payments are made here too, by prover.js. Only a person who said yes to it (useOurs) has
+// their key sent to our prover, for as long as the tab is open.
+import * as P from './prover.js';
 import * as T from './tx.js';
 
 const SLOT = 'wallet-key';
+const OURS = 'wallet-ours';
 const HEX = /^[0-9a-f]{64}$/;
 const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 const unhex = (s) => Uint8Array.from(s.match(/../g), (x) => Number.parseInt(x, 16));
 
 let key = null;
 try { const k = sessionStorage.getItem(SLOT); if (HEX.test(k || '')) key = k; } catch { /* storage is off, the key stays in memory */ }
+let ours = false;
+try { ours = key !== null && sessionStorage.getItem(OURS) === 'yes'; } catch { /* then it is asked again */ }
 
 export const hasWallet = () => key !== null;
 export const newKey = () => hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -19,7 +24,11 @@ export function openWallet(k) {
   key = String(k).trim().toLowerCase();
   try { sessionStorage.setItem(SLOT, key); } catch { /* memory only */ }
 }
-export function closeWallet() { key = null; try { sessionStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
+export function closeWallet() { key = null; ours = false; P.close(); try { sessionStorage.removeItem(SLOT); sessionStorage.removeItem(OURS); } catch { /* nothing kept */ } }
+// Only from the button on the screen that says what it means.
+export function useOurs() { ours = true; P.close(); try { sessionStorage.setItem(OURS, 'yes'); } catch { /* memory only */ } }
+export const usesOurs = () => ours;
+export const tryHere = () => P.retry();
 export const revealKey = () => key;
 
 // The same Solana wallet always signs the same text the same way, so the signature gives back the same key.
@@ -43,13 +52,24 @@ export async function call(path, body) {
   if (!r.ok || !out || out.error) throw new Error(typeof out?.error === 'string' ? out.error : 'The network cannot be reached right now.');
   return out;
 }
-const withKey = (path, body = {}) => call(`/v1/${path}`, { seed: key, ...body });
-export const address = () => withKey('address');
-// Deposits use the short form of the address, which fits an ordinary transaction.
+const here = () => {
+  if (!key) throw new Error('Open a wallet first.');
+  if (!P.isOpen()) P.open(key);
+  return P;
+};
+const withKey = (path, body = {}) => {
+  if (!ours || !key) throw new Error('Open a wallet first.');
+  return call(`/v1/${path}`, { seed: key, ...body });
+};
+// The slow start of the first payment. Ask for it early.
+export const prepare = async () => (ours || !key ? null : here().prepare());
+export const isReady = () => ours || P.isReady();
+export const address = async () => (ours ? withKey('address') : here().address());
+// Deposits use a short form of the address, which fits an ordinary transaction. Each one is new, so deposits cannot be matched up.
 export const depositBytes = async () => unhex((await address()).depositHex);
-export const balance = () => withKey('balance');
-export const send = (to, lamports, memo) => withKey('send', { to, lamports: String(lamports), ...(memo ? { memo } : {}) });
-export const unshield = (dest, lamports) => withKey('unshield', { dest, lamports: String(lamports) });
+export const balance = async () => (ours ? withKey('balance') : here().balance());
+export const send = async (to, lamports, memo) => (ours ? withKey('send', { to, lamports: String(lamports), ...(memo ? { memo } : {}) }) : here().send(to, lamports, memo));
+export const unshield = async (dest, lamports) => (ours ? withKey('unshield', { dest, lamports: String(lamports) }) : here().unshield(dest, lamports));
 
 export async function rpc(method, params = [], net = 'rpc') {
   let r;
