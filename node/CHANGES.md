@@ -9,6 +9,7 @@ Added
 
 Changed
 - `builtins/src/lib.rs`: registers the shielded pool program
+- `core/src/repair/serve_repair.rs`: any node can be asked for missing blocks, with or without stake
 - `core/src/validator.rs`: prepares the verifier before the validator starts
 - `fs/src`, `accounts-db/src/account_storage_reader.rs`: plain file reads and writes where the system forbids io_uring, as most containers do
 - `gossip/src/node.rs`: `ADVERTISE_PORTS`, for hosts that map ports

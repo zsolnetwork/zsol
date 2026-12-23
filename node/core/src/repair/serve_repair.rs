@@ -1,3 +1,4 @@
+// Modified for ZSOL in 2026. See node/CHANGES.md.
 #[cfg(feature = "stable-abi")]
 use solana_frozen_abi_macro::{StableAbi, StableAbiSample, frozen_abi};
 #[cfg(test)]
@@ -869,6 +870,7 @@ impl ServeRepair {
         self.cluster_info.id()
     }
 
+    #[cfg(test)]
     fn stake_weighted_repair_peer_weights(
         repair_peers: &[ContactInfo],
         staked_nodes: &HashMap<Pubkey, u64>,
@@ -879,14 +881,11 @@ impl ServeRepair {
             .collect()
     }
 
-    fn repair_peer_weights(&self, slot: Slot, repair_peers: &[ContactInfo]) -> Vec<u64> {
-        let root_bank = self.sharable_banks.root();
-        let slot_epoch = root_bank.epoch_schedule().get_epoch(slot);
-        let staked_nodes = root_bank
-            .epoch_staked_nodes(slot_epoch.saturating_add(1))
-            // Catch-up can request an epoch whose stakes are not cached yet.
-            .unwrap_or_else(|| root_bank.current_epoch_staked_nodes());
-        Self::stake_weighted_repair_peer_weights(repair_peers, &staked_nodes)
+    /// Every peer counts the same. Upstream asks staked nodes only, and here most nodes, the public
+    /// entrypoint among them, have no stake: a node that joined had nobody to ask for missing blocks.
+    /// Any peer will do, since a repaired shred is checked against the leader's signature.
+    fn repair_peer_weights(&self, _slot: Slot, repair_peers: &[ContactInfo]) -> Vec<u64> {
+        vec![1; repair_peers.len()]
     }
 
     fn repair_peers_from_cache<'a>(
@@ -2808,7 +2807,7 @@ mod tests {
     }
 
     #[test]
-    fn repair_request_uses_current_epoch_stake_weights_for_alpenglow_slots() {
+    fn repair_peers_count_the_same_with_and_without_stake() {
         let GenesisConfigInfo {
             genesis_config,
             validator_pubkey,
@@ -2817,12 +2816,6 @@ mod tests {
         let bank = Bank::new_for_tests(&genesis_config);
         let bank_forks = BankForks::new_rw_arc(bank);
 
-        let staked_nodes = bank_forks
-            .read()
-            .unwrap()
-            .root_bank()
-            .current_epoch_staked_nodes();
-        let validator_stake = staked_nodes[&validator_pubkey];
         let unstaked_pubkey = Pubkey::new_unique();
         let slot = 1;
         let repair_peers = vec![
@@ -2838,12 +2831,12 @@ mod tests {
 
         assert_eq!(
             serve_repair.repair_peer_weights(slot, &repair_peers),
-            vec![validator_stake, 0]
+            vec![1, 1]
         );
     }
 
     #[test]
-    fn repair_requests_return_error_for_all_zero_peer_weights() {
+    fn repair_requests_reach_a_peer_without_stake() {
         let GenesisConfigInfo { genesis_config, .. } = create_genesis_config(10_000);
         let bank = Bank::new_for_tests(&genesis_config);
         let bank_forks = BankForks::new_rw_arc(bank);
@@ -2873,9 +2866,9 @@ mod tests {
                 &mut RepairStats::default(),
                 &mut outstanding_shred_requests,
             ),
-            Err(Error::WeightedIndex(WeightedError::InsufficientNonZero))
+            Ok(_)
         );
-        assert!(peers_cache.get(&slot).is_none());
+        assert!(peers_cache.get(&slot).is_some());
 
         let mut outstanding_block_id_requests = OutstandingRequests::default();
         assert_matches!(
@@ -2888,9 +2881,9 @@ mod tests {
                 &mut peers_cache,
                 &mut outstanding_block_id_requests,
             ),
-            Err(Error::WeightedIndex(WeightedError::InsufficientNonZero))
+            Ok(_)
         );
-        assert!(peers_cache.get(&slot).is_none());
+        assert!(peers_cache.get(&slot).is_some());
     }
 
     #[test]
