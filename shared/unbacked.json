@@ -1,0 +1,13 @@
+{
+  "note": "Genesis coins that no deposit backs. spendable: a key can move them. locked: nobody can.",
+  "spendableLamports": 2120000000,
+  "spendable": [
+    {"name":"admin","address":"C69gnvkA71RLEzo4JjYgVnMutmq87o8JjXL33FgHgMKb","lamports":10000000},
+    {"name":"maker","address":"4THL76isfN6uWoyADWPP1xu4hVnjdAJFnzrEaoV4dLwP","lamports":2000000000},
+    {"name":"bridgeAdmin","address":"8DdgSwNGF1piNjUcbjrMtf912EVcyG9ydTm5MDBSSHfX","lamports":100000000},
+    {"name":"validatorIdentity","address":"3r5BCty29bDvS8P37KGHQ8yVM83iL64e4hpUxwMwcCrz","lamports":10000000}
+  ],
+  "locked": ["DeKJQyXsjF3ECTSmRxq3c2kSfop1PfwdNgJb4wULqGkz", "3LGCW4ZJsc8NX7YWC1rM82LH7jHc1qrLSevaN71CWqP3"],
+  "reserve": "9hyFoztn8i1yMi6uoGbh3aXWBGtr847hVbAmzqwBMAYA",
+  "reserveProgram": "2aSNBgjduQLbGGEL7bh9un5x8RfaLG8PSs1ouAiqXNEK"
+}

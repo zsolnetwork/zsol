@@ -1,0 +1,4 @@
+ZSOL fee vault. MIT license, see LICENSE.
+
+Built with Pinocchio and the Solana SDK crates (Apache-2.0), @solana/web3.js (MIT) and bs58 (MIT). The tests use LiteSVM
+(Apache-2.0) and Raydium's SDK, and run Raydium's programs as copied from mainnet. None of those programs is included.

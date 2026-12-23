@@ -1,0 +1,17 @@
+[package]
+name = "mining-verifier"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Judges changed blocks with the engine that validators run. Never talks to a node."
+[workspace]
+[dependencies]
+shielded-core = { path = "../../pool/core" }
+ledger = { path = "../../pool/vendor/systems/hash-node-design/prototype/ledger" }
+delivery = { path = "../../pool/vendor/shared/cell-prototype/delivery" }
+serde_json = "1"
+sha2 = "0.10"
+[profile.release]
+opt-level = 3
+overflow-checks = false
+panic = "unwind"

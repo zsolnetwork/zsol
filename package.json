@@ -1,0 +1,30 @@
+{
+  "name": "zsol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Public site, explorer, wallet and API gateway for the chain",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node web/server.js",
+    "test": "node --test web/test/*.test.js",
+    "test:mining": "node --test mining/test/*.test.js",
+    "test:payout": "node mining/test/payout.e2e.js",
+    "build:mining": "cd mining/verifier && cargo build --release"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@noble/ed25519": "^3.3.0",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "mongodb": "^8.0.0",
+    "three": "^0.188.0",
+    "tweetnacl": "^1.0.3",
+    "zod": "^4.6.7"
+  }
+}

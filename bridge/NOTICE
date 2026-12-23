@@ -1,0 +1,4 @@
+Bridge. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The program is built with Pinocchio and the Solana SDK crates (Apache-2.0). The relayer uses
+@solana/web3.js (MIT), bs58 (MIT), tweetnacl (Unlicense) and the MongoDB Node.js driver (Apache-2.0).

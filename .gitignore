@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+target/
+_to_delete/
+*.log
+.DS_Store
+mining/data/
+keys/
+*.pem
+id.json
+*-keypair.json

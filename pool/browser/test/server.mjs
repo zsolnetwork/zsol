@@ -1,0 +1,12 @@
+// Serves the module as the site does (same headers), passes the public calls to a local shieldd, and keeps every byte that it is sent.
+import http from 'node:http'; import { readFileSync } from 'node:fs'; import { build } from 'esbuild';
+export async function serve({ daemon, isolated = true, port = 0 }) {
+  const here = new URL('..', import.meta.url).pathname; const out = await build({ entryPoints: ['prover', 'prover-worker', 'prover-thread'].map((n) => `${here}js/${n}.js`), bundle: true, splitting: true, format: 'esm', minify: true, write: false, target: 'es2022', outdir: '/assets' });
+  const files = new Map(out.outputFiles.map((f) => [f.path, ['text/javascript', f.contents]])); for (const n of ['prover', 'prover-one']) files.set(`/assets/${n}.wasm`, ['application/wasm', readFileSync(`${here}dist/${n}.wasm`)]);
+  if (process.env.CORES) for (const [k, f] of files) if (/worker/.test(k)) f[1] = Buffer.from(Buffer.from(f[1]).toString().replace('navigator.hardwareConcurrency', process.env.CORES)); files.set('/', ['text/html', '<!doctype html><title>wallet</title>']); const seen = [];
+  const s = http.createServer(async (q, r) => { const body = []; for await (const c of q) body.push(c); const b = Buffer.concat(body); seen.push({ method: q.method, url: q.url, head: JSON.stringify(q.rawHeaders), body: b });
+    const h = { 'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'cross-origin-opener-policy': 'same-origin', 'cross-origin-resource-policy': 'same-origin', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', ...(isolated ? { 'cross-origin-embedder-policy': 'require-corp' } : {}) };
+    const f = files.get(q.url); if (f) { r.writeHead(200, { ...h, 'content-type': f[0] }); return r.end(f[1]); }
+    const ok = q.url.startsWith('/api/v1/') && (q.method === 'GET' ? /^\/api\/v1\/(head|raw\/\d+)$/.test(q.url) : q.url === '/api/v1/submit'); if (!ok) { r.writeHead(404, h); return r.end('{}'); }
+    const a = await fetch(daemon + q.url.slice(4), { method: q.method, body: q.method === 'POST' ? b : undefined }); r.writeHead(a.status, { ...h, 'content-type': a.headers.get('content-type') }); r.end(Buffer.from(await a.arrayBuffer())); });
+  await new Promise((k) => s.listen(port, '127.0.0.1', k)); return { url: `http://127.0.0.1:${s.address().port}/`, seen, close: () => s.close() }; }

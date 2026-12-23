@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["rows"]
+[workspace.dependencies]
+prover = { path = "../cell-prototype/prover" }
+fips204 = "0.5.0"

@@ -1,0 +1,33 @@
+[package]
+name = "zsol-bridge"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "SOL escrow for the bridge: deposit, attested release, no admin withdraw"
+publish = false
+
+[lib]
+name = "zsol_bridge"
+crate-type = ["cdylib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+pinocchio = { version = "0.12", default-features = false, features = ["copy", "cpi"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+
+[workspace]
+
+# The toolchain image of the public verification
+[workspace.metadata.cli]
+solana = "4.3.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

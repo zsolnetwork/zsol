@@ -1,0 +1,26 @@
+{
+  "name": "zsol-fee-vault",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "chain": "node test/copy-raydium.js",
+    "test": "node --test test/*.test.js",
+    "split": "node test/split.js",
+    "node": "node test/node.js"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "@raydium-io/raydium-sdk-v2": "^0.2.89-alpha",
+    "@solana/spl-token": "^0.4.15",
+    "bn.js": "^5.2.5",
+    "litesvm": "^1.6.5"
+  }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "circuits"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+facts = { path = "../facts" }
+prover.workspace = true
+base.workspace = true
+step.workspace = true
+sigrows.workspace = true
+rayon.workspace = true
+rows.workspace = true
+wirecheck.workspace = true

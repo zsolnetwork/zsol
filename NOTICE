@@ -1,0 +1,24 @@
+This repository contains or builds on the following works. Each keeps its own licence.
+
+crypto-notes, note 000012 "Exploring post-quantum cryptography through Zcash"
+  Written by Claude, published by Anthropic. https://github.com/anthropics/crypto-notes
+  MIT or CC0 1.0. Copies: pool/vendor/LICENSE-MIT, pool/vendor/LICENSE-CC0
+  Parts of its prototype are in pool/vendor.
+
+Agave (Solana validator), edgenet, from https://github.com/apfitzge/agave
+  Commit 4a6dd2f873daba301e5e67733742a0cde7295a42
+  Copyright Anza Maintainers and Solana Labs. Apache 2.0. Copy: node/LICENSE
+  Modified. Every changed source file says so at its top, and node/CHANGES.md lists them all.
+
+BLAKE3 by Jack O'Connor, Jean-Philippe Aumasson, Samuel Neves and Zooko Wilcox-O'Hearn
+  CC0 1.0 or Apache 2.0.
+
+three.js. MIT. Copyright three.js authors.
+@noble/ed25519. MIT. Copyright Paul Miller.
+Express. MIT. esbuild. MIT.
+Inter typeface. SIL Open Font License 1.1. Copyright The Inter Project Authors.
+
+Ideas used, with no code copied: Tachyon (tachyon-zcash/tachyon), Zerocash (ePrint 2014/349), Bowe and Miers
+(ePrint 2025/2031), Feige, Lapidot and Shamir (SIAM J. Comput. 1999).
+
+None of these authors or organizations made, reviewed or endorsed this project.

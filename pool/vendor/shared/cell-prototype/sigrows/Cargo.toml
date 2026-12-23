@@ -1,0 +1,8 @@
+[package]
+name = "sigrows"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+prover = { path = "../prover" }
+base = { path = "../base" }
+blake3 = "1.8.7"

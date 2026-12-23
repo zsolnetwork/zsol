@@ -1,0 +1,12 @@
+[package]
+name = "base"
+version = "0.1.0"
+edition = "2021"
+[features]
+# no test hooks; the flag is in reg
+strict = []
+[dependencies]
+prover = { path = "../prover" }
+blake3 = "1.8.7"
+tiny-keccak = { version = "2.0.2", features = ["shake"] }
+blake2b_simd = "1.0.5"

@@ -1,0 +1,27 @@
+{
+  "name": "zsol-bridge-relayer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "attestor": "node src/attestor-server.js",
+    "admin": "node src/admin.js",
+    "keygen": "node src/keygen.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node test/e2e.js"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "mongodb": "^8.0.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "litesvm": "^1.6.5"
+  }
+}

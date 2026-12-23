@@ -1,0 +1,14 @@
+[package]
+name = "shielded-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[dependencies]
+ledger = { path = "../vendor/systems/hash-node-design/prototype/ledger" }
+circuits = { path = "../vendor/systems/hash-node-design/prototype/circuits" }
+facts = { path = "../vendor/systems/hash-node-design/prototype/facts" }
+# strict: no check can be deleted and no witness word replaced (the research code's test hooks)
+base = { path = "../vendor/shared/cell-prototype/base", features = ["strict"] }
+prover = { path = "../vendor/shared/cell-prototype/prover" }
+step = { path = "../vendor/shared/cell-prototype/step" }
+delivery = { path = "../vendor/shared/cell-prototype/delivery" }

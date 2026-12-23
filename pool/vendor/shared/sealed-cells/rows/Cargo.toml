@@ -1,0 +1,13 @@
+[package]
+name = "sc-rows"
+version = "0.1.0"
+edition = "2021"
+autobins = false
+[lib]
+name = "mldsa"
+path = "../../signature-rows/mldsa/src/lib.rs"
+[features]
+hashed-seed = []
+[dependencies]
+prover.workspace = true
+fips204.workspace = true

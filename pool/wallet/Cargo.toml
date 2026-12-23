@@ -1,0 +1,15 @@
+[package]
+name = "shielded-wallet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[dependencies]
+shielded-core = { path = "../core" }
+ledger = { path = "../vendor/systems/hash-node-design/prototype/ledger" }
+circuits = { path = "../vendor/systems/hash-node-design/prototype/circuits" }
+facts = { path = "../vendor/systems/hash-node-design/prototype/facts" }
+base = { path = "../vendor/shared/cell-prototype/base", features = ["strict"] }
+step = { path = "../vendor/shared/cell-prototype/step" }
+delivery = { path = "../vendor/shared/cell-prototype/delivery" }
+getrandom = "0.3"
+base64 = "0.22"

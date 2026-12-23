@@ -1,0 +1,9 @@
+[package]
+name = "facts"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+prover.workspace = true
+base.workspace = true
+step.workspace = true
+blake3.workspace = true

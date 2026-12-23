@@ -1,0 +1,14 @@
+# Modified for ZSOL in 2026. See node/CHANGES.md.
+[build]
+# see the script: only the proof verifier is compiled for the machine's own CPU
+rustc-wrapper = "scripts/rustc-native-verifier.sh"
+
+[target.x86_64-unknown-linux-gnu]
+# When building for linux, target the minimal supported CPU
+rustflags = ["-Ctarget-cpu=x86-64-v2"]
+
+[target.aarch64-apple-darwin]
+rustflags = ["-Clinker-plugin-lto=no"]
+
+[alias]
+xtask = "run --manifest-path ci/xtask/Cargo.toml --bin xtask --"

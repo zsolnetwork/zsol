@@ -1,0 +1,6 @@
+MK ML-KEM-1024 (FIPS 203). g = the identifier byte less 32. F(k; tag; x) = cSHAKE256(k || x, N empty, S = net || "/F/" || tag); G(tag; x) = cSHAKE256(x, N empty, S = net || "/G/" || tag). sd, sg, mu, ad and r have 32 B, d has 16 B.
+Key. (ek_j, dk_j) = KeyGen_internal on the two halves of 64 B of F(sd; "mk.key"; byte j), j < g.
+Addr. ek = ek_j, j = 1 B of F(sd; "mk.scope"; d) mod g.
+Enc(d, sg, ek, mu, ad). m = 32 B of G("mk.coin"; mu || ad || d || sg); (K, ct) = Encaps_internal(ek, m); w = mu xor 32 B of G("mk.wrap"; K || ad); x = d xor 16 B of G("mk.mask"; mu || ad); c = ct || w || x, 1568 + 32 + 16 B. Lab = x xor the same mask.
+Fill(r). ct from Encaps_internal(ek_0, 32 B of F(r; "fill.m"; empty)), ek_0 as in Key with sd = 32 B of F(r; "fill.key"; empty); c = ct || 48 B of F(r; "fill.wx"; empty).
+Dec(sd, c, ad). For every j < g: K = Decaps(dk_j, ct), mu from w, d = Lab, sg from the wallet, m as in Enc. Output (d, mu) for the least j that Addr selects for d and with Encaps_internal(ek_j, m) = (K, ct), else only reject.

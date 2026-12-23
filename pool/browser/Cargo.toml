@@ -1,0 +1,26 @@
+[package]
+name = "zsol-browser"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[workspace]
+[dependencies]
+shielded-core = { path = "../core" }
+shielded-wallet = { path = "../wallet" }
+prover = { path = "../vendor/shared/cell-prototype/prover" }
+ledger = { path = "../vendor/systems/hash-node-design/prototype/ledger" }
+delivery = { path = "../vendor/shared/cell-prototype/delivery" }
+serde_json = "1"
+bs58 = "0.5"
+zeroize = "1"
+rayon = "1"
+[lib]
+crate-type = ["cdylib"]
+[profile.release]
+strip = true
+opt-level = 3
+overflow-checks = false
+panic = "abort"
+[[bin]]
+name = "bench"
+path = "src/bench.rs"

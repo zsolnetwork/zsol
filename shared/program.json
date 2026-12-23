@@ -1,0 +1,91 @@
+{
+  "programId": "ShieLdedPooLPQ11111111111111111111111111111",
+  "pool": "8WTsmKQaJKPBrJ1NCgXT5LFxVuvygw5LQqjEwognG7mb",
+  "mints": "CXGw7RcEpBt2j62BS4bzesXEnmSuC6X9AAkPBMpCkgCg",
+  "unshields": "3i2iSnAVPf6Uuhe77TS7sLiDe6RjvUQrxa7csZpVQSLq",
+  "states": [
+    "3aM3fT3LP8UdzQuLT8WfAg9rpxKnQ8jBZdX6eNW7J35N",
+    "CZLvq8rbN72MTtMhNkiVYLbKnH9Nz8kzXKKZaKC3AN2E",
+    "5EjTyTrsBSRX1s79PWgyqScxpgC5JgCbabvTa5kfY3Q9",
+    "9h2kRYS36oRdkTrkeUEQXs6YtTaR2Efw9uyJ7CQ6jiBL"
+  ],
+  "state": "3aM3fT3LP8UdzQuLT8WfAg9rpxKnQ8jBZdX6eNW7J35N",
+  "instructions": {
+    "init": 0,
+    "shield": 1,
+    "bufferWrite": 2,
+    "submitBlock": 3,
+    "claim": 4,
+    "setPaused": 5,
+    "setCaps": 6,
+    "extendState": 7,
+    "bufferClose": 8
+  },
+  "poolLayout": {
+    "length": 256,
+    "magic": "SHPOOL01",
+    "init": 8,
+    "paused": 9,
+    "admin": 16,
+    "capTotal": 48,
+    "capTx": 56,
+    "reserve": 64,
+    "supply": 72,
+    "queued": 80,
+    "unclaimed": 88,
+    "fees": 96,
+    "height": 104,
+    "head": 112,
+    "blocks": 144,
+    "totalIn": 152,
+    "totalOut": 160,
+    "payments": 168,
+    "mintNext": 176,
+    "mintDone": 184,
+    "unshieldNext": 192,
+    "claimed": 200,
+    "lastSlot": 208
+  },
+  "mintsLayout": {
+    "slots": 256,
+    "slotSize": 2064,
+    "lamports": 0,
+    "addrLen": 8,
+    "addr": 16,
+    "note": "mint i is in slot i % 256; waiting mints are mintDone..mintNext"
+  },
+  "unshieldsLayout": {
+    "slots": 4096,
+    "slotSize": 56,
+    "index": 0,
+    "lamports": 8,
+    "destination": 16,
+    "height": 48,
+    "note": "a slot with zero lamports is free"
+  },
+  "stateLayout": {
+    "magic": "SHSTAT01",
+    "length": 8,
+    "data": 16,
+    "note": "data runs on through states[1], states[2], states[3] from their byte 0"
+  },
+  "bufferLayout": {
+    "magic": "SHBUFF01",
+    "authority": 8,
+    "data": 40
+  },
+  "limits": {
+    "maxMintsPerBlock": 16,
+    "minShield": 1000000,
+    "maxAddress": 2048,
+    "submitComputeUnits": 1400000,
+    "maxTransactionBytes": 8192,
+    "maxShield": 2251799813685247,
+    "minUnshield": 890880,
+    "minFeePerPayment": 100000,
+    "unshieldsPerPayment": 1,
+    "gapSlotsPayments": 4,
+    "gapSlotsMintsOnly": 25,
+    "gapSlotsEmpty": 1500
+  }
+}

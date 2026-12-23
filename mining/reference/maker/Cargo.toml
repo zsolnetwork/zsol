@@ -1,0 +1,13 @@
+[package]
+name = "reference-maker"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[workspace]
+[dependencies]
+shielded-core = { path = "../../../pool/core" }
+shielded-wallet = { path = "../../../pool/wallet" }
+[profile.release]
+opt-level = 3
+overflow-checks = false
+panic = "unwind"

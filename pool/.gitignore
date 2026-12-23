@@ -1,0 +1,6 @@
+target/
+_to_delete/
+node_modules/
+.env
+data/
+*.key

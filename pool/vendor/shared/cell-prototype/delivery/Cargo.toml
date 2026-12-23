@@ -1,0 +1,10 @@
+[package]
+name = "delivery"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+base = { path = "../base" }
+tiny-keccak = { version = "2.0.2", features = ["cshake", "sha3"] }
+ml-kem = { version = "0.3.4", features = ["hazmat"] }
+[features]
+cross = []

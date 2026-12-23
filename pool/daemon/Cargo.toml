@@ -1,0 +1,22 @@
+[package]
+name = "shieldd"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[[bin]]
+name = "shieldd"
+path = "src/main.rs"
+[[bin]]
+name = "shield-cli"
+path = "src/cli.rs"
+[dependencies]
+shielded-core = { path = "../core" }
+shielded-wallet = { path = "../wallet" }
+tiny_http = "0.12"
+ureq = { version = "2", default-features = false }
+serde_json = "1"
+ed25519-dalek = "2"
+bs58 = "0.5"
+base64 = "0.22"
+getrandom = "0.3"
+sha2 = "0.10"

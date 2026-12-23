@@ -1,0 +1,3 @@
+The shielded engine is built on the hash-node design and prototype of crypto-notes, note 000012 (anthropics/crypto-notes), written by Claude
+and released under MIT and CC0. The licenses are in vendor/, the changes in vendor/CHANGES.md. This is research code. Its authors do not
+endorse this project, and nobody has audited it.

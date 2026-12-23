@@ -1,0 +1,11 @@
+blocks left when a payment is proved: 49 to 64
+payments refused by the relay when 0 blocks pass during proving: 0 of 4096
+payments refused by the relay when 8 blocks pass during proving: 0 of 4096
+payments refused by the relay when 16 blocks pass during proving: 0 of 4096
+payments refused by the relay when 32 blocks pass during proving: 0 of 4096
+payments refused by the relay when 33 blocks pass during proving: 0 of 4096
+payments that some block before their expiry could not lift: 0
+longest way from a block proof's anchor to a payment's expiry: 95 blocks; must be below E/4 = 256 True
+epochs between them: [0, 1] (the circuits take 0 or 1)
+cases where an epoch that the nullifier sets have forgotten is not in the anchor's chain of epochs: 0
+slot numbers stay in range: True True

@@ -1,0 +1,13 @@
+[package]
+name = "ledger"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+facts = { path = "../facts" }
+circuits = { path = "../circuits" }
+prover.workspace = true
+base.workspace = true
+step.workspace = true
+sigrows.workspace = true
+delivery.workspace = true
+rayon.workspace = true

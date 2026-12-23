@@ -1,0 +1,4 @@
+# The prover and the verifier use AVX-512, GFNI, VBMI2 and VPCLMULQDQ.
+[build]
+rustflags = ["-Ctarget-cpu=native"]
+jobs = 1

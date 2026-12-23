@@ -1,0 +1,3 @@
+//! The refused withdrawal addresses include the program's own accounts, as shared/program.json lists them.
+#[test] fn program_accounts_are_refused() { let j = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../shared/program.json")).unwrap(); let has = |k: &str| shielded_core::reserved::RESERVED.iter().any(|r| r.0 == k);
+    let mut n = 0; for w in j.split('"').filter(|w| w.len() >= 32 && w.len() <= 44 && w.chars().all(|c| c.is_ascii_alphanumeric())) { assert!(has(w), "{w} is missing from core/src/reserved.rs"); n += 1; } assert!(n >= 8, "{n}"); assert!(has("SysvarC1ock11111111111111111111111111111111") && has("11111111111111111111111111111111")); }

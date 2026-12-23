@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["facts", "circuits", "ledger"]
+[workspace.dependencies]
+prover = { path = "../../../shared/cell-prototype/prover" }
+base = { path = "../../../shared/cell-prototype/base" }
+step = { path = "../../../shared/cell-prototype/step" }
+sigrows = { path = "../../../shared/cell-prototype/sigrows" }
+delivery = { path = "../../../shared/cell-prototype/delivery" }
+wirecheck = { path = "../../../shared/cell-prototype/wirecheck" }
+rows = { path = "../../../shared/sealed-cells/rows", package = "sc-rows" }
+rayon = "1.12.0"
+blake3 = "1.8.7"
+[profile.release]
+opt-level = 3
+[profile.test]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+[profile.dev]
+opt-level = 3
